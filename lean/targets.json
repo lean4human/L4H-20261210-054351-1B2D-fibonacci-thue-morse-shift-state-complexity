@@ -24,6 +24,30 @@
           "value": "此题考察最小斐波那契输出自动机已知的线性状态数上界，是否能在所有充分大的位移上由同阶下界匹配。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty input and all-zero inputs have value zero and return t(c). Invalid inputs containing 11 have undefined execution. The threshold may be raised above zero.",
+        "correspondence": {
+          "conclusion": "One pair of strictly positive real constants and a natural threshold give both linear inequalities for every natural shift at or above that threshold.",
+          "correspondence": "Target.lean represents words by List (Fin 2), partial runs by Option, state sets by Fin k, and the least admissible size using sInf in the naturals.",
+          "definitions": "Sections 2.1–2.2 and the opening of §4 provide the partial MSD-first binary convention, valid padded inputs and the state count. Theorem 14 defines the parity sequence.",
+          "hypotheses": "The shift ranges over naturals. For every admissible machine the initial state loops on zero, every legal input yields the shifted parity, and every illegal run is undefined.",
+          "reviewer": "site-review-f8hVwRcOTNRbuzZRg407847fkfdRzz5EPMJg-bwQfnQ",
+          "scope": "The positive target is arXiv v1 Problem 1 under its single-input convention. Theorem 14 supplies the upper bound and the later fixed TrureTuring declaration gives the negation.",
+          "source_statement": "Section 4, Problem 1 on page 13 asks for Θ(c) for the smallest output automaton generating the shifted Fibonacci–Thue–Morse sequence."
+        },
+        "dependencies": "The target imports Mathlib for Fibonacci numbers, the canonical Zeckendorf expansion, and the natural infimum. Its machine definitions are in the frozen target.",
+        "domains": "Word length is arbitrary and finite, represented numbers and shifts are natural, machine state counts are natural, and asymptotic comparisons are real.",
+        "evidence": {
+          "audit_sha256": "0375880d9ba480170bf7ff51b21db9e25a2a50dd42bf5f5387af71127e8d6bfc",
+          "owner_pull_request": 1,
+          "proposal_sha256": "6f03e094d26b1488f4cf4936406a143753c9bea411be3a83a237ef60c3a06179"
+        },
+        "nonvacuity": "Finite generators exist for every shift and the natural state-size minimum is attained. The quantifier tail contains arbitrarily large shifts.",
+        "preparer": "site-publication-3a58da8141ce3f1742c29b4cad4a306bb92e3614",
+        "reviewer": "site-review-f8hVwRcOTNRbuzZRg407847fkfdRzz5EPMJg-bwQfnQ",
+        "source_sha256": "b979a82443afb1ecedc2889636cbac4f737001379ec85c73378465d333dffe1c",
+        "target_digest": "46622c9ce118c1751e08549777f9b4647b379c35300f88e98acac01868646535"
+      },
       "source": {
         "authors": [
           "Delaram Moradi",
@@ -36,7 +60,7 @@
         "revision": "3a58da8141ce3f1742c29b4cad4a306bb92e3614",
         "sha256": "b979a82443afb1ecedc2889636cbac4f737001379ec85c73378465d333dffe1c"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "46622c9ce118c1751e08549777f9b4647b379c35300f88e98acac01868646535"
     }
   }
