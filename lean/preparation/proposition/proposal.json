@@ -1,0 +1,101 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $t(n)$ be the parity of the number of ones in the canonical Zeckendorf representation of $n$.",
+      "id": "canonical-parity",
+      "lean_fragment": "def FibonacciShift.parity (n : ℕ) : Bool :=\n  decide ((Nat.zeckendorf n).length % 2 = 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take $F_0=0$, $F_1=1$, and $F_{j+2}=F_{j+1}+F_j$. Read finite binary words from the most significant digit to the least. The value of a word $w=w_0\\cdots w_{\\ell-1}$ is $[w]=\\sum_{j=0}^{\\ell-1} w_j F_{\\ell+1-j}$, with $[\\varepsilon]=0$. A word is valid if it has no adjacent ones. Leading zeros and the empty word are allowed.",
+      "id": "legal-msd-words",
+      "lean_fragment": "def FibonacciShift.legal (word : List (Fin 2)) : Prop :=\n  word.IsChain (fun a b => a = 0 ∨ b = 0)\n\n/-- The value of an MSD-first word with rightmost weight F₂. -/\ndef FibonacciShift.value : List (Fin 2) → ℕ\n  | [] => 0\n  | a :: word => a.val * Nat.fib (word.length + 2) + FibonacciShift.value word",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A machine has finitely many states, partial deterministic transitions, and an output in $\\{0,1\\}$ at each state. It has a zero self-loop at the initial state and a defined run on every valid word $w$, whose output is $t([w]+c)$. Its run is undefined on every invalid word.",
+      "id": "partial-output-and-zero-loop",
+      "lean_fragment": "noncomputable def FibonacciShift.expected (c : ℕ) (word : List (Fin 2)) : Option Bool := by\n  classical\n  exact if FibonacciShift.legal word then\n    some (FibonacciShift.parity (FibonacciShift.value word + c))\n  else none\n\ndef FibonacciShift.runFrom {k : ℕ} (step : Fin k → Fin 2 → Option (Fin k)) :\n    Fin k → List (Fin 2) → Option (Fin k)\n  | state, [] => some state\n  | state, a :: word =>\n      (step state a).bind fun next => FibonacciShift.runFrom step next word\n\n/-- An admissible size counts the start and every reachable state. -/\ndef FibonacciShift.admissible (c k : ℕ) : Prop :=\n  ∃ (start : Fin k) (step : Fin k → Fin 2 → Option (Fin k)) (output : Fin k → Bool),\n    step start 0 = some start ∧\n    (∀ word, (FibonacciShift.runFrom step start word).map output =\n      FibonacciShift.expected c word) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Count the initial state and all other reachable states. The partial transition convention omits the rejecting sink.",
+      "id": "least-reachable-state-count",
+      "lean_fragment": "/-- An admissible size counts the start and every reachable state. -/\ndef FibonacciShift.admissible (c k : ℕ) : Prop :=\n  ∃ (start : Fin k) (step : Fin k → Fin 2 → Option (Fin k)) (output : Fin k → Bool),\n    step start 0 = some start ∧\n    (∀ word, (FibonacciShift.runFrom step start word).map output =\n      FibonacciShift.expected c word) ∧\n    (∀ state, ∃ word, FibonacciShift.runFrom step start word = some state)\n\nnoncomputable def FibonacciShift.minimumStates (c : ℕ) : ℕ :=\n  sInf {k | FibonacciShift.admissible c k}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is $s(c)=\\Theta(c)$ as $c$ tends to infinity through the natural numbers? The proposed assertion is equivalent to\n$$\\exists a,b\\in\\mathbb R_{>0}\\;\\exists c_0\\in\\mathbb N\\;\\forall c\\in\\mathbb N,\\quad c\\ge c_0\\ \\Longrightarrow\\ ac\\le s(c)\\le bc.$$",
+      "id": "eventual-two-sided-bound",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c →\n    a * (c : ℝ) ≤ (FibonacciShift.minimumStates c : ℝ) ∧\n    (FibonacciShift.minimumStates c : ℝ) ≤ b * (c : ℝ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3a58da8141ce3f1742c29b4cad4a306bb92e3614",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target states the two simultaneous eventual bounds. It defines the minimum over reachable partial automata whose output is specified on every legal padded input and whose execution is undefined on illegal input.",
+      "credit": "Delaram Moradi, Narad Rampersad, and Jeffrey Shallit posed Problem 1 in arXiv:2603.21645v1 and proved the upper bound in Theorem 14. The later full refutation is credited to the fixed TrureTuring declaration problem1_refuted.",
+      "motivation": "Theorem 14 bounds the number of states of a minimum DFAO for the shifted Fibonacci–Thue–Morse sequence by a linear function of the shift. Problem 1 asks whether a uniform linear lower bound also holds.",
+      "statement": "Let $t(n)$ be the parity of the number of ones in the canonical Zeckendorf representation of $n$. For each $c\\in\\mathbb N$, let $s(c)$ be the least number of states in a partial Fibonacci DFAO generating $(t(i+c))_{i\\ge 0}$ under the input and counting conventions below.\n\nIs $s(c)=\\Theta(c)$ as $c$ tends to infinity through the natural numbers? The proposed assertion is equivalent to\n$$\\exists a,b\\in\\mathbb R_{>0}\\;\\exists c_0\\in\\mathbb N\\;\\forall c\\in\\mathbb N,\\quad c\\ge c_0\\ \\Longrightarrow\\ ac\\le s(c)\\le bc.$$",
+      "title": "Moradi–Rampersad–Shallit Problem 1 on shifted Fibonacci–Thue–Morse state complexity"
+    },
+    "zh": {
+      "contribution": "Lean 用同一自然数阈值写出两侧渐近界。最小化的对象是部分输出自动机，状态全部可达。合法输入可带前导零，输出位移后的奇偶值，非法输入的运行无定义。",
+      "credit": "Delaram Moradi、Narad Rampersad 与 Jeffrey Shallit 在 arXiv:2603.21645v1 证明了定理 14 的上界并提出问题 1。完整否证归于后来固定版本的 TrureTuring 声明 problem1_refuted。",
+      "motivation": "定理 14 给出位移后的斐波那契–图埃–莫尔斯序列所需最少状态数的线性上界。问题 1 询问是否也有在所有充分大位移上成立的统一线性下界。",
+      "statement": "设 $t(n)$ 为 $n$ 的规范 Zeckendorf 表示中数字 $1$ 的个数模 $2$。对每个 $c\\in\\mathbb N$，以 $s(c)$ 表示按下述输入与计数约定生成 $(t(i+c))_{i\\ge 0}$ 的部分斐波那契输出自动机所需的最少状态数。\n\n当 $c$ 沿自然数趋向无穷时，是否有 $s(c)=\\Theta(c)$？等价地，待判定的断言为\n$$\\exists a,b\\in\\mathbb R_{>0}\\;\\exists c_0\\in\\mathbb N\\;\\forall c\\in\\mathbb N,\\quad c\\ge c_0\\ \\Longrightarrow\\ ac\\le s(c)\\le bc.$$",
+      "title": "Moradi–Rampersad–Shallit 问题 1：斐波那契–图埃–莫尔斯序列位移的状态复杂度"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-054351-1B2D-fibonacci-thue-morse-shift-state-complexity",
+  "review_scope": {
+    "boundary_cases": "The empty input and all-zero inputs have value zero and return t(c). Invalid inputs containing 11 have undefined execution. The threshold may be raised above zero.",
+    "correspondence": {
+      "conclusion": "One pair of strictly positive real constants and a natural threshold give both linear inequalities for every natural shift at or above that threshold.",
+      "correspondence": "Target.lean represents words by List (Fin 2), partial runs by Option, state sets by Fin k, and the least admissible size using sInf in the naturals.",
+      "definitions": "Sections 2.1–2.2 and the opening of §4 provide the partial MSD-first binary convention, valid padded inputs and the state count. Theorem 14 defines the parity sequence.",
+      "hypotheses": "The shift ranges over naturals. For every admissible machine the initial state loops on zero, every legal input yields the shifted parity, and every illegal run is undefined.",
+      "reviewer": "site-review-f8hVwRcOTNRbuzZRg407847fkfdRzz5EPMJg-bwQfnQ",
+      "scope": "The positive target is arXiv v1 Problem 1 under its single-input convention. Theorem 14 supplies the upper bound and the later fixed TrureTuring declaration gives the negation.",
+      "source_statement": "Section 4, Problem 1 on page 13 asks for Θ(c) for the smallest output automaton generating the shifted Fibonacci–Thue–Morse sequence."
+    },
+    "dependencies": "The target imports Mathlib for Fibonacci numbers, the canonical Zeckendorf expansion, and the natural infimum. Its machine definitions are in the frozen target.",
+    "domains": "Word length is arbitrary and finite, represented numbers and shifts are natural, machine state counts are natural, and asymptotic comparisons are real.",
+    "nonvacuity": "Finite generators exist for every shift and the natural state-size minimum is attained. The quantifier tail contains arbitrarily large shifts.",
+    "preparer": "site-publication-3a58da8141ce3f1742c29b4cad4a306bb92e3614",
+    "reviewer": "site-review-f8hVwRcOTNRbuzZRg407847fkfdRzz5EPMJg-bwQfnQ",
+    "source_sha256": "b979a82443afb1ecedc2889636cbac4f737001379ec85c73378465d333dffe1c",
+    "target_digest": "46622c9ce118c1751e08549777f9b4647b379c35300f88e98acac01868646535"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Delaram Moradi",
+      "Narad Rampersad",
+      "Jeffrey Shallit"
+    ],
+    "locator": "arXiv:2603.21645v1, §4, Problem 1, printed p. 13, immediately after Theorem 14.",
+    "path": "README.md",
+    "prior_credit": "Moradi, Rampersad, and Shallit proved the upper bound in Theorem 14 and posed the two-sided assertion as Problem 1. The cited TrureTuring Lean theorem refutes the eventual uniform lower bound using Fibonacci-number shifts whose state counts divided by the shift tend to zero.",
+    "revision": "3a58da8141ce3f1742c29b4cad4a306bb92e3614",
+    "sha256": "b979a82443afb1ecedc2889636cbac4f737001379ec85c73378465d333dffe1c"
+  },
+  "source_digest": "b979a82443afb1ecedc2889636cbac4f737001379ec85c73378465d333dffe1c",
+  "sources": {
+    "README.md": {
+      "sha256": "b979a82443afb1ecedc2889636cbac4f737001379ec85c73378465d333dffe1c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Legal binary Fibonacci inputs, including the empty word and leading zeros. -/\ndef FibonacciShift.legal (word : List (Fin 2)) : Prop :=\n  word.IsChain (fun a b => a = 0 ∨ b = 0)\n\n/-- The value of an MSD-first word with rightmost weight F₂. -/\ndef FibonacciShift.value : List (Fin 2) → ℕ\n  | [] => 0\n  | a :: word => a.val * Nat.fib (word.length + 2) + FibonacciShift.value word\n\n/-- The parity of the occupied canonical Fibonacci indices. -/\ndef FibonacciShift.parity (n : ℕ) : Bool :=\n  decide ((Nat.zeckendorf n).length % 2 = 1)\n\nnoncomputable def FibonacciShift.expected (c : ℕ) (word : List (Fin 2)) : Option Bool := by\n  classical\n  exact if FibonacciShift.legal word then\n    some (FibonacciShift.parity (FibonacciShift.value word + c))\n  else none\n\ndef FibonacciShift.runFrom {k : ℕ} (step : Fin k → Fin 2 → Option (Fin k)) :\n    Fin k → List (Fin 2) → Option (Fin k)\n  | state, [] => some state\n  | state, a :: word =>\n      (step state a).bind fun next => FibonacciShift.runFrom step next word\n\n/-- An admissible size counts the start and every reachable state. -/\ndef FibonacciShift.admissible (c k : ℕ) : Prop :=\n  ∃ (start : Fin k) (step : Fin k → Fin 2 → Option (Fin k)) (output : Fin k → Bool),\n    step start 0 = some start ∧\n    (∀ word, (FibonacciShift.runFrom step start word).map output =\n      FibonacciShift.expected c word) ∧\n    (∀ state, ∃ word, FibonacciShift.runFrom step start word = some state)\n\nnoncomputable def FibonacciShift.minimumStates (c : ℕ) : ℕ :=\n  sInf {k | FibonacciShift.admissible c k}\n\n/-- Moradi–Rampersad–Shallit, arXiv:2603.21645v1, Problem 1 on p. 13. -/\ndef wishpool_target_prop : Prop :=\n  ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c →\n    a * (c : ℝ) ≤ (FibonacciShift.minimumStates c : ℝ) ∧\n    (FibonacciShift.minimumStates c : ℝ) ≤ b * (c : ℝ)\n",
+    "state": "preparing",
+    "target_digest": "46622c9ce118c1751e08549777f9b4647b379c35300f88e98acac01868646535"
+  },
+  "target_id": "proposition"
+}

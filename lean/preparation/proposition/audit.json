@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The canonical expansion of zero has no occupied index and therefore even parity. Leading zero digits add no occupied index.",
+      "clause": "canonical-parity",
+      "conclusion": "The Boolean value is true for an odd number of ones and false for an even number, as specified before Theorem 14.",
+      "definitions": "Nat.zeckendorf lists the occupied canonical Fibonacci indices. Testing its length modulo two against one gives the Boolean value of t(n).",
+      "dependencies": "The target uses Mathlib Nat.zeckendorf and natural-number remainder. The link to the machine output is the call to parity in expected.",
+      "hypotheses": "The represented number is natural, and the counted digits are those of its canonical Fibonacci expansion with weights beginning at F₂.",
+      "nonvacuity": "Every natural has a canonical Zeckendorf expansion, and the parity function gives a concrete Boolean output even at zero.",
+      "quantifiers": "The parity map applies to each natural input n. In the shifted sequence it is evaluated at i+c for every natural i and each shift c.",
+      "scope_and_credit": "Moradi, Rampersad, and Shallit identify this Fibonacci–Thue–Morse sequence in Theorem 14 on page 13 of arXiv v1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list is legal and has value zero. Prepending zero preserves legality and contributes zero without changing any existing digit weight.",
+      "clause": "legal-msd-words",
+      "conclusion": "The recursion gives the displayed digit sum, with weights decreasing from F at index length plus one down to F₂.",
+      "definitions": "IsChain with a=0 or b=0 excludes exactly the adjacent pair 11. For a nonempty word the head contributes its value times F at tail length plus two.",
+      "dependencies": "Nat.fib supplies the weights and List.IsChain tests neighboring entries. The value recursion uses list length and the natural value of a Fin 2 digit.",
+      "hypotheses": "Input symbols belong to Fin 2. The Fibonacci recurrence in the manuscript uses F₀=0 and F₁=1, as does Mathlib Nat.fib.",
+      "nonvacuity": "Every natural has a legal canonical word, and the empty word and arbitrary strings of zeros supply valid encodings of zero.",
+      "quantifiers": "The legal and value definitions take any finite list of binary digits. The length and digit positions vary over the entire input word.",
+      "scope_and_credit": "Sections 2.1–2.2 of the paper specify most-significant-first input, Fibonacci weights from F₂, legal digits, and leading-zero padding.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word returns the start and hence t(c). Any number of leading zeros leaves the start unchanged before reading the rest of the input.",
+      "clause": "partial-output-and-zero-loop",
+      "conclusion": "The all-word equality forces the stated output on each legal input and forces execution to be undefined for each illegal input.",
+      "definitions": "The state type is Fin k. Option-valued transitions compose by bind along the input, and mapping the output over the resulting option reads the terminal bit.",
+      "dependencies": "The condition uses the local legal, value, parity and runFrom definitions. Option.map preserves undefinedness and yields a bit exactly when the run succeeds.",
+      "hypotheses": "The start loops on input zero. On a legal word expected is some parity of value plus shift, and on an illegal word expected is none.",
+      "nonvacuity": "The empty word requires an actual output and excludes a machine with no starting state. Theorem 14 constructs a finite generator for each fixed shift under these conventions.",
+      "quantifiers": "For each shift and size the candidate machine fixes one start, one partial transition function, and one output function. Correctness ranges over every binary word.",
+      "scope_and_credit": "The source gives state outputs and undefined invalid input in §2.1, the initial zero loop on page 4, and all valid representations in the opening of §4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word reaches the start. At size zero no start of type Fin 0 exists, and any witness at any shift therefore has positive size.",
+      "clause": "least-reachable-state-count",
+      "conclusion": "The least size counts the initial state once and all other reachable states. Undefined invalid runs do not add a sink state.",
+      "definitions": "The start is a member of Fin k and each other member has a successful run from it. The set infimum in the naturals gives the least admissible cardinality when the set is inhabited.",
+      "dependencies": "The all-state reachability conjunct and Nat sInf determine the count. The source-to-upstream adapter identifies the sets of admissible sizes before applying sInf.",
+      "hypotheses": "Count the reachable states of a correct finite partial machine. Its reachable part is closed under successful transitions, so restricting to this part preserves correctness.",
+      "nonvacuity": "Theorem 14 gives finite generators per shift and the fixed upstream theorem records attainment using finite_residual_realization. The source-equivalent set of sizes is inhabited at every shift.",
+      "quantifiers": "For every candidate shift and size, the final admissibility test quantifies over every state and requires a word reaching it. The infimum ranges over all admissible natural sizes.",
+      "scope_and_credit": "The paper defines state complexity via the minimal DFAO in §2.1. Its partial convention omits dead states, and Problem 1 uses this minimum in §4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The threshold is inclusive. It may be raised to at least one without changing the eventual assertion, while the automaton definition still covers shift zero.",
+      "clause": "eventual-two-sided-bound",
+      "conclusion": "The lower conjunct is a·c ≤ s(c), and the upper conjunct is s(c) ≤ b·c. Their conjunction is the positive assertion requested as Θ(c).",
+      "definitions": "The state count is the natural minimum defined above. Lean casts this count and the shift to real numbers for the products and comparisons.",
+      "dependencies": "The final proposition uses only the two-sided real inequalities and minimumStates. Neither the literature upper bound nor the later refutation is a hypothesis in Target.lean.",
+      "hypotheses": "The constants are strictly positive. The only condition on a universally tested shift is that it be at least the natural threshold.",
+      "nonvacuity": "Every natural threshold has arbitrarily large shifts above it. The size is attained at each shift, and a positive lower-bound constant imposes a genuine condition on positive shifts.",
+      "quantifiers": "Two positive real constants and one natural threshold are chosen before the universal natural shift. Every shift at or above the threshold satisfies both inequalities.",
+      "scope_and_credit": "Theorem 14 in arXiv v1 establishes the upper bound and the three authors pose Problem 1 immediately after it. The full negation belongs to the later fixed TrureTuring declaration.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "6f03e094d26b1488f4cf4936406a143753c9bea411be3a83a237ef60c3a06179",
+  "repository": "lean4human/L4H-20261210-054351-1B2D-fibonacci-thue-morse-shift-state-complexity",
+  "reviewer_operation": "site-review-f8hVwRcOTNRbuzZRg407847fkfdRzz5EPMJg-bwQfnQ",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The five anchored clauses cover every obligation in frozen README lines 5–18 that determines arXiv v1 Problem 1. They recover the canonical parity sequence, the legal binary MSD word with weights from F₂, the partial all-word output law and initial zero loop, the attained minimum over reachable states, and the joint eventual inequalities for all sufficiently large natural shifts. The definition of the shifted sequence connects the paper’s input index i to the word value and calls parity at i+c. Sections 2.1–2.2, the opening paragraph of §4, and Theorem 14 supply these conventions and finite existence. Problem 1 retains the positive assertion and the later upstream theorem is credited separately for its negation.",
+  "source_digest": "b979a82443afb1ecedc2889636cbac4f737001379ec85c73378465d333dffe1c",
+  "target_id": "proposition"
+}
