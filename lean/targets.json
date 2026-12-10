@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-054351-1B2D-fibonacci-thue-morse-shift-state-complexity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $t(n)$ be the parity of the number of ones in the canonical Zeckendorf representation of $n$. For each $c\\in\\mathbb N$, let $s(c)$ be the least number of states in a partial Fibonacci DFAO generating $(t(i+c))_{i\\ge 0}$ under the input and counting conventions below.\n\nIs $s(c)=\\Theta(c)$ as $c$ tends to infinity through the natural numbers? The proposed assertion is equivalent to\n$$\\exists a,b\\in\\mathbb R_{>0}\\;\\exists c_0\\in\\mathbb N\\;\\forall c\\in\\mathbb N,\\quad c\\ge c_0\\ \\Longrightarrow\\ ac\\le s(c)\\le bc.$$",
+          "title": "Moradi–Rampersad–Shallit Problem 1 on shifted Fibonacci–Thue–Morse state complexity",
+          "value": "The problem asks whether the known linear upper bound for the smallest Fibonacci DFAO can be matched from below uniformly over large shifts."
+        },
+        "zh": {
+          "statement": "设 $t(n)$ 为 $n$ 的规范 Zeckendorf 表示中数字 $1$ 的个数模 $2$。对每个 $c\\in\\mathbb N$，以 $s(c)$ 表示按下述输入与计数约定生成 $(t(i+c))_{i\\ge 0}$ 的部分斐波那契输出自动机所需的最少状态数。\n\n当 $c$ 沿自然数趋向无穷时，是否有 $s(c)=\\Theta(c)$？等价地，待判定的断言为\n$$\\exists a,b\\in\\mathbb R_{>0}\\;\\exists c_0\\in\\mathbb N\\;\\forall c\\in\\mathbb N,\\quad c\\ge c_0\\ \\Longrightarrow\\ ac\\le s(c)\\le bc.$$",
+          "title": "Moradi–Rampersad–Shallit 问题 1：斐波那契–图埃–莫尔斯序列位移的状态复杂度",
+          "value": "此题考察最小斐波那契输出自动机已知的线性状态数上界，是否能在所有充分大的位移上由同阶下界匹配。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Delaram Moradi",
+          "Narad Rampersad",
+          "Jeffrey Shallit"
+        ],
+        "locator": "arXiv:2603.21645v1, §4, Problem 1, printed p. 13, immediately after Theorem 14.",
+        "path": "README.md",
+        "prior_credit": "Moradi, Rampersad, and Shallit proved the upper bound in Theorem 14 and posed the two-sided assertion as Problem 1. The cited TrureTuring Lean theorem refutes the eventual uniform lower bound using Fibonacci-number shifts whose state counts divided by the shift tend to zero.",
+        "revision": "3a58da8141ce3f1742c29b4cad4a306bb92e3614",
+        "sha256": "b979a82443afb1ecedc2889636cbac4f737001379ec85c73378465d333dffe1c"
+      },
+      "state": "preparing",
+      "target_digest": "46622c9ce118c1751e08549777f9b4647b379c35300f88e98acac01868646535"
+    }
+  }
 }
